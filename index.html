@@ -52,7 +52,7 @@
       <div class="panelhead"><div class="panelicon">▣</div><div><h2>Device pairing</h2><p class="sub">Enter the WhatsApp number you want to link.</p></div></div>
       <form id="pairForm">
         <label class="label" for="phone">WHATSAPP PHONE NUMBER</label>
-        <div class="input"><span class="plus">+</span><input id="phone" inputmode="numeric" autocomplete="tel" placeholder="254712345678" maxlength="24" required><span class="country">COUNTRY CODE</span></div>
+        <div class="input"><span class="plus">+</span><input id="phone" inputmode="tel" autocomplete="tel" placeholder="254712345678" maxlength="120" required><span class="country">COUNTRY CODE</span></div>
         <p class="hint">Include your country code. Example: <b>254712345678</b></p>
         <button class="generate" id="generate" type="submit">⌁ &nbsp; GENERATE PAIRING CODE &nbsp; ↗</button>
       </form>
@@ -72,60 +72,64 @@
   <footer class="footer wrap"><span>© <span id="year"></span> TEDDY-XMD-ULTRA</span><span>POWERED BY TEDDY TECH</span></footer>
 </main>
 <script>
-  // Browser-side request: no Vercel function or backend code is required.
-  const API_BASE = 'https://pair-teddyxmd-504253b8bbeb.herokuapp.com/code';
   const form = document.getElementById('pairForm');
   const numberInput = document.getElementById('phone');
   const button = document.getElementById('generate');
   const message = document.getElementById('message');
   document.getElementById('year').textContent = new Date().getFullYear();
 
+  function add(className, text, parent = message) {
+    const el = document.createElement('div');
+    el.className = className;
+    el.textContent = text;
+    parent.appendChild(el);
+    return el;
+  }
+
+  function showResult(number, code) {
+    const box = add('result', '');
+    add('resulttop', '✓ PAIRING CODE FOR ' + number, box);
+    add('code', code, box);
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.className = 'copy';
+    copy.textContent = '📋 COPY CODE';
+    copy.onclick = async () => {
+      try { await navigator.clipboard.writeText(code); copy.textContent = '✓ COPIED'; }
+      catch { copy.textContent = 'SELECT THE CODE TO COPY'; }
+    };
+    box.appendChild(copy);
+    add('expiry', 'Code expires in a few minutes. Act fast!', box);
+  }
+
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    const number = numberInput.value.replace(/\D/g, '');
     message.innerHTML = '';
-    if (number.length < 6 || number.length > 20) {
-      showError('Please enter a valid phone number with country code (6–20 digits).');
+    // Comma-separated numbers, digits only (same rules as the .pair command)
+    const numbers = numberInput.value.split(',')
+      .map(v => v.replace(/[^0-9]/g, ''))
+      .filter(v => v.length >= 6 && v.length <= 20);
+    if (!numbers.length) {
+      add('alert error', '⚠ Invalid number. Use 6–20 digits with country code.');
       return;
     }
     button.disabled = true;
     button.textContent = 'GENERATING CODE…';
-    message.innerHTML = '<div class="alert waiting">⏳ Contacting the pairing service…</div>';
-    try {
-      const url = `${API_BASE}?number=${encodeURIComponent(number)}`;
-      const response = await fetch(url, { method: 'GET', headers: { 'Accept': 'application/json' }, cache: 'no-store' });
-      if (!response.ok) throw new Error(`Pairing service returned HTTP ${response.status}.`);
-      const data = await response.json();
-      const code = data && data.code;
-      if (!code || code === 'Service Unavailable') throw new Error('The pairing service did not return a code. Please try again.');
-      const safeCode = String(code).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-      message.innerHTML = `<div class="result"><div class="resulttop">✓ PAIRING CODE GENERATED FOR ${number}</div><div class="code">${safeCode}</div><button class="copy" id="copyCode" type="button">▣ &nbsp; COPY CODE</button><p class="expiry">Use this code promptly. WhatsApp pairing codes expire after a short time.</p></div>`;
-      document.getElementById('copyCode').addEventListener('click', async () => {
-        try {
-          await navigator.clipboard.writeText(String(code));
-          document.getElementById('copyCode').textContent = '✓ COPIED';
-        } catch {
-          showError('Clipboard access failed. Please select and copy the code manually.');
-        }
-      });
-    } catch (error) {
-      const isCors = error instanceof TypeError;
-      showError(isCors
-        ? 'The browser could not access the API. The Heroku service must allow CORS requests from this Vercel website (Access-Control-Allow-Origin).'
-        : (error.message || 'Failed to generate pairing code. Please try again.'));
-    } finally {
-      button.disabled = false;
-      button.textContent = '⌁  GENERATE PAIRING CODE  ↗';
+    for (const number of numbers) {
+      const waiting = add('alert waiting', '⏳ Generating code for ' + number + '…');
+      try {
+        const response = await fetch('/api/code?number=' + number, { cache: 'no-store' });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.code) throw new Error(data.error || 'Failed to generate pairing code (HTTP ' + response.status + ').');
+        showResult(number, String(data.code));
+      } catch (error) {
+        add('alert error', '⚠ ' + number + ': ' + error.message);
+      }
+      waiting.remove();
     }
+    button.disabled = false;
+    button.textContent = '⌁  GENERATE PAIRING CODE  ↗';
   });
-
-  function showError(text) {
-    message.innerHTML = '';
-    const box = document.createElement('div');
-    box.className = 'alert error';
-    box.textContent = '⚠ ' + text;
-    message.appendChild(box);
-  }
 </script>
 </body>
 </html>
