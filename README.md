@@ -10,7 +10,7 @@ A Vite + React pairing-code frontend with a Vercel serverless proxy.
 4. Deploy. The included `api/pair.js` serverless function proxies requests to the existing pairing API.
 
 Optional environment variable:
-- `PAIR_API_URL` — defaults to `https://pair-teddyxmd-504253b8bbeb.herokuapp.com/pair`.
+- `PAIR_API_URL` — defaults to `https://pair-teddyxmd-504253b8bbeb.herokuapp.com/code`.
 
 ## Local development
 
