@@ -1,6 +1,6 @@
 const API_BASE = process.env.PAIR_API_URL || 'https://pair-teddyxmd-504253b8bbeb.herokuapp.com/code';
 
-module.exports = async function handler(req, res) {
+export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store, max-age=0');
 
   if (req.method !== 'GET' && req.method !== 'POST') {
