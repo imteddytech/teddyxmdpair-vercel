@@ -1,14 +1,131 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#080b0a" />
-    <meta name="description" content="Generate your TEDDY-XMD-ULTRA WhatsApp device pairing code securely and quickly." />
-    <title>TEDDY-XMD-ULTRA | Pairing</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080b0a">
+  <meta name="description" content="Generate your TEDDY-XMD-ULTRA WhatsApp pairing code.">
+  <title>TEDDY-XMD-ULTRA | Pairing</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+    *{box-sizing:border-box}body{margin:0;background:#080b0a;color:#f4f8f5;font-family:Manrope,Arial,sans-serif;min-width:320px}
+    .page{min-height:100vh;overflow:hidden;padding:0 22px;background:radial-gradient(ellipse at 50% 0%,#14251b 0%,#080b0a 48%);position:relative}
+    .wrap{width:min(100%,960px);margin:auto}.nav{height:78px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12}
+    .brand{display:flex;align-items:center;gap:11px;color:#f4f8f5;text-decoration:none;font-size:15px;font-weight:800;letter-spacing:-.5px}
+    .mark{width:35px;height:35px;display:grid;place-items:center;border:1px solid #2c9b63;border-radius:10px;color:#5cf0a1;background:#102219;font-size:20px}
+    .green{color:#55e99a}.brand b{color:#9ca9a1}.secure,.eyebrow,.label,.country,.resulttop,.steps-title,.footer{font-family:'DM Mono',monospace;letter-spacing:1px}
+    .secure{font-size:9px;color:#87978d}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#4be28f;box-shadow:0 0 12px #4be28f;margin-right:7px}
+    .hero{text-align:center;padding:70px 0 35px}.eyebrow{display:inline-block;color:#65e99e;font-size:10px;border:1px solid #1c5135;background:#0d1b13;padding:9px 13px;border-radius:30px}
+    h1{font-size:clamp(40px,7vw,66px);line-height:1.08;letter-spacing:-3.5px;margin:22px 0 14px;font-weight:800}h1 span{color:#58e99a}
+    .intro{color:#9baaa1;font-size:13px;line-height:1.7;margin:0 auto 34px;max-width:480px}
+    .panel{width:min(100%,520px);margin:auto;text-align:left;padding:25px;border:1px solid #26372d;border-radius:18px;background:linear-gradient(145deg,#121a15f5,#0c110ef5);box-shadow:0 24px 80px #0008}
+    .panelhead{display:flex;align-items:center;gap:13px;margin-bottom:25px}.panelicon{width:43px;height:43px;display:grid;place-items:center;border-radius:12px;background:#153321;color:#5ce99c;font-size:21px}
+    h2{font-size:17px;margin:0 0 4px}.sub{font-size:11px;color:#829087;margin:0}.label{font-size:9px;color:#9ca99f;display:block;margin-bottom:10px}
+    .input{height:54px;border:1px solid #33483a;background:#090e0b;border-radius:10px;display:flex;align-items:center;padding:0 14px;gap:8px}.input:focus-within{border-color:#45d98b;box-shadow:0 0 0 3px #45d98b18}
+    .plus{color:#55e99a;font-size:18px}.input input{background:transparent;border:0;outline:0;color:#f3f8f4;min-width:0;flex:1;font:500 15px 'DM Mono',monospace}.input input::placeholder{color:#4e5b53}
+    .country{font-size:8px;color:#627168;white-space:nowrap}.hint{font-size:10px;color:#718077;margin:9px 0 20px}
+    button{font-family:'DM Mono',monospace;cursor:pointer}.generate{height:52px;width:100%;border:0;border-radius:9px;background:#4be391;color:#07120b;font-size:11px;font-weight:800;letter-spacing:.7px;display:flex;align-items:center;justify-content:center;gap:10px;transition:.2s}
+    .generate:hover:not(:disabled){background:#71f3aa;transform:translateY(-1px)}.generate:disabled{opacity:.65;cursor:wait}
+    .privacy{display:flex;align-items:center;justify-content:center;gap:7px;color:#637168;font-size:9px;margin-top:20px}
+    .alert{display:flex;align-items:center;gap:9px;margin-top:16px;border-radius:9px;padding:12px;font-size:11px;line-height:1.5}.error{background:#2b1515;border:1px solid #673232;color:#ffb7b7}.waiting{background:#14251a;color:#b9e9cc}
+    .result{margin-top:17px;border:1px solid #286c46;background:linear-gradient(135deg,#102319,#0b130e);border-radius:12px;padding:17px;text-align:center}
+    .resulttop{display:flex;align-items:center;justify-content:center;gap:10px;font-size:9px;color:#65e99e}.code{font:500 clamp(25px,6vw,34px) 'DM Mono',monospace;letter-spacing:5px;color:#f2fff6;margin:17px 0}
+    .copy{display:inline-flex;align-items:center;gap:8px;background:#183c27;color:#8df2b5;border:1px solid #2c7549;border-radius:7px;padding:11px 18px;font-size:10px}
+    .expiry{font-size:9px;color:#7d9183;margin:13px 0 0}.steps{width:min(100%,680px);margin:46px auto 0;text-align:left}.steps-title{text-align:center;color:#77877c;font-size:9px;margin-bottom:19px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.step{display:flex;gap:13px;padding:17px;border:1px solid #1d2b22;background:#0c120eaa;border-radius:10px}
+    .stepnum{font:11px 'DM Mono',monospace;color:#50d98b}.step b{font-size:11px}.step p{font-size:10px;line-height:1.5;color:#78877d;margin:5px 0 0}
+    .footer{display:flex;justify-content:space-between;gap:12px;padding:25px 0 30px;margin-top:40px;border-top:1px solid #ffffff0d;color:#65736a;font-size:8px}
+    @media(max-width:560px){.page{padding:0 16px}.nav{height:68px}.brand{font-size:12px}.secure{font-size:7px}.hero{padding-top:54px}h1{letter-spacing:-2px}.intro{font-size:12px}.panel{padding:20px 16px}.country{font-size:7px}.grid{grid-template-columns:1fr}.footer{font-size:7px;flex-wrap:wrap;justify-content:center}}
+  </style>
+</head>
+<body>
+<main class="page">
+  <nav class="nav wrap">
+    <a class="brand" href="#"><span class="mark">↗</span><span>TEDDY<span class="green">-XMD</span><b>-ULTRA</b></span></a>
+    <span class="secure"><i class="dot"></i>PAIRING PORTAL</span>
+  </nav>
+  <section class="hero wrap">
+    <div class="eyebrow">✦ FAST · SIMPLE · SECURE</div>
+    <h1>Connect your<br><span>WhatsApp device.</span></h1>
+    <p class="intro">Generate your TEDDY-XMD-ULTRA pairing code in seconds. Enter your WhatsApp number below.</p>
+    <div class="panel">
+      <div class="panelhead"><div class="panelicon">▣</div><div><h2>Device pairing</h2><p class="sub">Enter the WhatsApp number you want to link.</p></div></div>
+      <form id="pairForm">
+        <label class="label" for="phone">WHATSAPP PHONE NUMBER</label>
+        <div class="input"><span class="plus">+</span><input id="phone" inputmode="numeric" autocomplete="tel" placeholder="254712345678" maxlength="24" required><span class="country">COUNTRY CODE</span></div>
+        <p class="hint">Include your country code. Example: <b>254712345678</b></p>
+        <button class="generate" id="generate" type="submit">⌁ &nbsp; GENERATE PAIRING CODE &nbsp; ↗</button>
+      </form>
+      <div id="message" aria-live="polite"></div>
+      <div class="privacy">♧ &nbsp; Your number is sent to the pairing service only to request a code.</div>
+    </div>
+    <div class="steps">
+      <div class="steps-title">HOW TO LINK YOUR DEVICE</div>
+      <div class="grid">
+        <div class="step"><span class="stepnum">01</span><div><b>Open WhatsApp</b><p>On the phone you want to connect.</p></div></div>
+        <div class="step"><span class="stepnum">02</span><div><b>Linked Devices</b><p>Open Menu or Settings, then Linked Devices.</p></div></div>
+        <div class="step"><span class="stepnum">03</span><div><b>Link with number</b><p>Tap “Link with phone number instead”.</p></div></div>
+        <div class="step"><span class="stepnum">04</span><div><b>Enter your code</b><p>Enter the pairing code displayed above.</p></div></div>
+      </div>
+    </div>
+  </section>
+  <footer class="footer wrap"><span>© <span id="year"></span> TEDDY-XMD-ULTRA</span><span>POWERED BY TEDDY TECH</span></footer>
+</main>
+<script>
+  // Browser-side request: no Vercel function or backend code is required.
+  const API_BASE = 'https://pair-teddyxmd-504253b8bbeb.herokuapp.com/code';
+  const form = document.getElementById('pairForm');
+  const numberInput = document.getElementById('phone');
+  const button = document.getElementById('generate');
+  const message = document.getElementById('message');
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const number = numberInput.value.replace(/\D/g, '');
+    message.innerHTML = '';
+    if (number.length < 6 || number.length > 20) {
+      showError('Please enter a valid phone number with country code (6–20 digits).');
+      return;
+    }
+    button.disabled = true;
+    button.textContent = 'GENERATING CODE…';
+    message.innerHTML = '<div class="alert waiting">⏳ Contacting the pairing service…</div>';
+    try {
+      const url = `${API_BASE}?number=${encodeURIComponent(number)}`;
+      const response = await fetch(url, { method: 'GET', headers: { 'Accept': 'application/json' }, cache: 'no-store' });
+      if (!response.ok) throw new Error(`Pairing service returned HTTP ${response.status}.`);
+      const data = await response.json();
+      const code = data && data.code;
+      if (!code || code === 'Service Unavailable') throw new Error('The pairing service did not return a code. Please try again.');
+      const safeCode = String(code).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+      message.innerHTML = `<div class="result"><div class="resulttop">✓ PAIRING CODE GENERATED FOR ${number}</div><div class="code">${safeCode}</div><button class="copy" id="copyCode" type="button">▣ &nbsp; COPY CODE</button><p class="expiry">Use this code promptly. WhatsApp pairing codes expire after a short time.</p></div>`;
+      document.getElementById('copyCode').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(String(code));
+          document.getElementById('copyCode').textContent = '✓ COPIED';
+        } catch {
+          showError('Clipboard access failed. Please select and copy the code manually.');
+        }
+      });
+    } catch (error) {
+      const isCors = error instanceof TypeError;
+      showError(isCors
+        ? 'The browser could not access the API. The Heroku service must allow CORS requests from this Vercel website (Access-Control-Allow-Origin).'
+        : (error.message || 'Failed to generate pairing code. Please try again.'));
+    } finally {
+      button.disabled = false;
+      button.textContent = '⌁  GENERATE PAIRING CODE  ↗';
+    }
+  });
+
+  function showError(text) {
+    message.innerHTML = '';
+    const box = document.createElement('div');
+    box.className = 'alert error';
+    box.textContent = '⚠ ' + text;
+    message.appendChild(box);
+  }
+</script>
+</body>
 </html>
