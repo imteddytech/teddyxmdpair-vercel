@@ -1,4 +1,4 @@
-const API_BASE = process.env.PAIR_API_URL || 'https://teddyxmdpair-60b69f1c4cee.herokuapp.com/code';
+const API_BASE = process.env.PAIR_API_URL || 'https://pair-teddyxmd-504253b8bbeb.herokuapp.com/pair';
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store, max-age=0');
